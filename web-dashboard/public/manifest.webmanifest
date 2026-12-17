@@ -1,0 +1,17 @@
+{
+  "name": "Đầu Hói Core — AI Home Brain",
+  "short_name": "Đầu Hói AI",
+  "description": "Đầu Hói Core (core-brain-dauhoi) · Bảng điều khiển AI Greeter Robot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#ff6b00",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

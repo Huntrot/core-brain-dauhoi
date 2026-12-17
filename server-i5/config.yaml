@@ -1,0 +1,69 @@
+# Đầu Hói Core (core-brain-dauhoi) — AI Home Brain · Module 1: AI Greeter Robot
+
+project:
+  name: "Đầu Hói Core (core-brain-dauhoi) — AI Greeter Robot"
+
+mqtt:
+  host: "localhost"          # Khi deploy thật trên Laptop i5 -> đổi thành IP tĩnh của i5
+  port: 1883
+  keepalive: 60
+  client_id_prefix: "greeter-server"
+  topics:
+    vision_event: "greeter/vision/event"
+    robot_cmd: "greeter/robot/cmd"
+    robot_state: "greeter/robot/state"
+    owner_control: "greeter/owner/control"
+
+modules:
+  enabled:
+    - vision
+    - orchestrator
+    - voice
+    - web
+
+vision:
+  source: 0                  # 0 (webcam), đường dẫn file .mp4, hoặc rtsp://...
+  model: "yolov8n.pt"
+  confidence_threshold: 0.5
+  target_fps: 6
+  dwell_time_sec: 0.8        # Thời gian liên tục trong vùng cửa để kích hoạt (bắt kịp người đi thẳng nhanh)
+  grace_window_sec: 0.3      # Bộ đệm chống hụt 1-2 khung hình khi người di chuyển nhanh
+  cooldown_sec: 30.0
+  captures_dir: "data/captures"
+  rois:
+    main: []                 # Tọa độ đa giác [[x1, y1], ...] vẽ bằng --calibrate-roi
+    side: []
+
+orchestrator:
+  move_timeout_sec: 30.0
+  greeting_timeout_sec: 20.0
+  default_robot_speed: 160
+
+voice:
+  engine: "gtts"             # gtts (Google Dịch ban đầu) | edge_tts | cloned_voice (nhân bản giọng)
+  tts_voice: "vi-VN-HoaiMyNeural"
+  active_profile: ""         # Tên hồ sơ giọng mẫu trong data/voice_samples/ (dùng khi engine=cloned_voice)
+  audio_cache_dir: "data/audio_cache"
+  voice_samples_dir: "data/voice_samples"
+  greetings:
+    morning:
+      main: "Chào buổi sáng quý khách! Mời quý khách vào cửa chính ạ."
+      side: "Chào buổi sáng quý khách! Mời quý khách vào cửa sau ạ."
+    afternoon:
+      main: "Chào buổi chiều quý khách! Mời quý khách vào cửa chính ạ."
+      side: "Chào buổi chiều quý khách! Mời quý khách vào cửa sau ạ."
+    evening:
+      main: "Chào buổi tối quý khách! Mời quý khách vào cửa chính ạ."
+      side: "Chào buổi tối quý khách! Mời quý khách vào cửa sau ạ."
+
+web:
+  host: "0.0.0.0"
+  port: 8000
+  proxy_headers: true        # Hỗ trợ reverse proxy từ Cloudflare Tunnel (X-Forwarded-*)
+  forwarded_allow_ips: "*"
+  public_url: ""             # Tự động ghi đè bởi PUBLIC_URL trong .env nếu có
+  access_pin: ""             # Tự động ghi đè bởi WEB_ACCESS_PIN trong .env nếu có
+
+logging:
+  level: "INFO"
+  log_dir: "data/logs"

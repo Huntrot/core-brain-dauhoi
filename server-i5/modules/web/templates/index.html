@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AI Greeter Robot — Robot Tiếp Thị / Lễ Tân Tự Động</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px; max-width:760px; margin-inline:auto; }
+    h1 { font-size:1.25rem; margin:0 0 4px; }
+    .sub { color:var(--muted); font-size:.85rem; margin-bottom:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; }
+    .card h2 { font-size:1rem; margin:0 0 10px; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .stat { background:#0f172a; padding:10px; border-radius:8px; }
+    .stat .label { font-size:.75rem; color:var(--muted); }
+    .stat .val { font-size:1rem; font-weight:700; margin-top:2px; }
+    .actions { display:grid; grid-template-columns:1fr; gap:10px; }
+    button { border:none; border-radius:10px; padding:13px 14px; font-weight:700; font-size:.95rem; color:#fff; cursor:pointer; }
+    .btn-amber { background:var(--amber); color:#111827; }
+    .btn-blue { background:var(--blue); }
+    .btn-red { background:var(--red); }
+    .btn-green { background:var(--green); color:#052e16; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, select, textarea { width:100%; background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:8px; }
+    .visitor-item { display:flex; gap:10px; align-items:center; background:#0f172a; border-radius:8px; padding:8px; margin-bottom:8px; }
+    .visitor-item img { width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--border); }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.75rem; font-weight:600; background:#334155; }
+    #toast { position:fixed; bottom:16px; right:16px; background:#0284c7; color:#fff; padding:10px 14px; border-radius:8px; display:none; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <h1>AI Greeter Robot — Robot Tiếp Thị / Lễ Tân Tự Động</h1>
+  <div class="sub">SmartHomeSystem · Bản thử nghiệm (chưa bật xác thực) · Cửa chính &amp; Cửa sau</div>
+
+  <div class="card">
+    <h2>1. Trạng thái hệ thống</h2>
+    <div class="grid">
+      <div class="stat"><div class="label">Trạng thái Robot</div><div class="val" id="st-robot">--</div></div>
+      <div class="stat"><div class="label">MQTT Broker</div><div class="val" id="st-mqtt">--</div></div>
+      <div class="stat"><div class="label">Cửa hiện tại / Đang chờ</div><div class="val" id="st-door">--</div></div>
+      <div class="stat"><div class="label">Chủ nhà nói qua IMOU</div><div class="val" id="st-owner">--</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Điều khiển nhanh</h2>
+    <div class="actions">
+      <button class="btn-amber" id="btn-takeover" onclick="toggleTakeover()">Chủ nhà nói qua IMOU (Tắt tiếng AI)</button>
+      <button class="btn-blue" onclick="sendReturn()">Gọi robot về chỗ</button>
+      <button class="btn-red" onclick="sendEstop()">DỪNG KHẨN CẤP (E-STOP)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Nhật ký &amp; Khuôn mặt khách (Cửa chính / Cửa sau)</h2>
+    <div id="visitors-list" class="sub">Chưa có khách nào được ghi nhận.</div>
+  </div>
+
+  <div class="card">
+    <h2>4. Sửa lời chào &amp; Nói ngay câu bất kỳ</h2>
+    <div class="row">
+      <select id="g-period" style="flex:1">
+        <option value="morning">Buổi sáng (5h–11h)</option>
+        <option value="afternoon">Buổi chiều (11h–18h)</option>
+        <option value="evening">Buổi tối (18h–5h)</option>
+      </select>
+      <select id="g-door" style="flex:1">
+        <option value="main">Cửa chính</option>
+        <option value="side">Cửa sau</option>
+      </select>
+    </div>
+    <textarea id="g-text" rows="2" placeholder="Nhập nội dung lời chào tiếp thị..."></textarea>
+    <div class="row">
+      <button class="btn-green" style="flex:1" onclick="saveGreeting()">Lưu &amp; Sinh lại .mp3</button>
+      <button class="btn-blue" style="flex:1" onclick="speakNow()">Phát thử câu này</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. Ghi âm hồ sơ giọng mẫu (AI Voice Cloning)</h2>
+    <input id="vp-name" placeholder="Tên hồ sơ giọng (vd: Giong Chu Nha)" />
+    <div class="row">
+      <button class="btn-blue" id="btn-rec" style="flex:1" onclick="toggleRecord()">Bắt đầu ghi âm mẫu</button>
+    </div>
+    <div id="vp-list" class="sub" style="margin-top:10px">Đang tải danh sách hồ sơ...</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let ownerSpeaking = false;
+    let greetingsCache = {};
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2500);
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const d = await res.json();
+        ownerSpeaking = !!d.owner_speaking;
+        document.getElementById('st-robot').textContent = `${d.workflow_state} (${d.robot_state})`;
+        document.getElementById('st-mqtt').textContent = d.mqtt_connected ? 'Đã kết nối' : 'Mất kết nối';
+        const cur = d.current_door === 'main' ? 'Cửa chính' : (d.current_door === 'side' ? 'Cửa sau' : '--');
+        const pend = d.pending_door === 'main' ? 'Cửa chính' : (d.pending_door === 'side' ? 'Cửa sau' : '--');
+        document.getElementById('st-door').textContent = `${cur} / ${pend}`;
+        document.getElementById('st-owner').textContent = ownerSpeaking ? 'ĐANG NÓI (AI im)' : 'AI tự động';
+        document.getElementById('btn-takeover').textContent = ownerSpeaking
+          ? 'Kết thúc đàm thoại IMOU (Bật lại AI)'
+          : 'Chủ nhà nói qua IMOU (Tắt tiếng AI)';
+      } catch (e) {}
+    }
+
+    async function refreshVisitors() {
+      try {
+        const res = await fetch('/api/visitors?limit=10');
+        const d = await res.json();
+        const box = document.getElementById('visitors-list');
+        if (!d.items.length) { box.textContent = 'Chưa có khách nào được ghi nhận.'; return; }
+        box.innerHTML = d.items.map(it => {
+          const doorLabel = it.door === 'main' ? 'Cửa chính' : 'Cửa sau';
+          const img = it.crop_url ? `<a href="${it.snapshot_url || it.crop_url}" target="_blank"><img src="${it.crop_url}" alt="Khách" /></a>` : '';
+          return `<div class="visitor-item">${img}<div><div><span class="badge">${doorLabel}</span> <b>${it.iso_time || ''}</b></div><div class="sub" style="margin:2px 0 0">Độ tin cậy: ${Math.round((it.confidence||0)*100)}%</div></div></div>`;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function loadGreetings() {
+      try {
+        const res = await fetch('/api/greetings');
+        const d = await res.json();
+        greetingsCache = d.greetings || {};
+        syncGreetingBox();
+      } catch (e) {}
+    }
+
+    function syncGreetingBox() {
+      const p = document.getElementById('g-period').value;
+      const door = document.getElementById('g-door').value;
+      document.getElementById('g-text').value = (greetingsCache[p] && greetingsCache[p][door]) || '';
+    }
+    document.getElementById('g-period').addEventListener('change', syncGreetingBox);
+    document.getElementById('g-door').addEventListener('change', syncGreetingBox);
+
+    async function toggleTakeover() {
+      await fetch('/api/owner/takeover', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({owner_speaking: !ownerSpeaking}) });
+      toast(!ownerSpeaking ? 'Đã tắt tiếng AI (Chủ nhà tiếp quản)' : 'Đã bật lại chế độ AI');
+      refreshStatus();
+    }
+
+    async function sendReturn() {
+      await fetch('/api/robot/return', { method:'POST' });
+      toast('Đã gửi lệnh gọi robot về chỗ');
+    }
+
+    async function sendEstop() {
+      await fetch('/api/robot/estop', { method:'POST' });
+      toast('ĐÃ KÍCH HOẠT DỪNG KHẨN CẤP (E-STOP)!');
+      refreshStatus();
+    }
+
+    async function saveGreeting() {
+      const period = document.getElementById('g-period').value;
+      const door = document.getElementById('g-door').value;
+      const text = document.getElementById('g-text').value.trim();
+      if (!text) return;
+      await fetch('/api/greetings', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({period, door, text}) });
+      toast('Đã lưu lời chào & cập nhật âm thanh!');
+      loadGreetings();
+    }
+
+    async function speakNow() {
+      const text = document.getElementById('g-text').value.trim();
+      if (!text) return;
+      const res = await fetch('/api/voice/speak', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text}) });
+      toast(res.ok ? 'Đang phát câu thử...' : 'VoiceModule chưa bật');
+    }
+
+    async function loadProfiles() {
+      try {
+        const res = await fetch('/api/voice/profiles');
+        const d = await res.json();
+        const box = document.getElementById('vp-list');
+        if (!d.profiles.length) { box.textContent = `Engine: ${d.engine} · Chưa có hồ sơ giọng mẫu nào.`; return; }
+        box.innerHTML = `Engine hiện tại: <b>${d.engine}</b><br>` + d.profiles.map(p =>
+          `<div style="margin-top:6px">• <b>${p.display_name}</b> (${Math.round(p.size_bytes/1024)} KB) <audio controls src="${p.audio_url}" style="height:28px;vertical-align:middle"></audio></div>`
+        ).join('');
+      } catch (e) {}
+    }
+
+    async function toggleRecord() {
+      const btn = document.getElementById('btn-rec');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.textContent = 'Bắt đầu ghi âm mẫu';
+        return;
+      }
+      const name = document.getElementById('vp-name').value.trim() || 'Giong Mau';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const fd = new FormData();
+          fd.append('display_name', name);
+          fd.append('file', blob, 'sample.webm');
+          await fetch('/api/voice/profiles/upload', { method:'POST', body:fd });
+          toast('Đã lưu hồ sơ giọng mẫu!');
+          loadProfiles();
+        };
+        mediaRecorder.start();
+        btn.textContent = 'Đang ghi âm... (Bấm để dừng & lưu)';
+      } catch (e) {
+        toast('Không mở được micro (cần HTTPS hoặc localhost).');
+      }
+    }
+
+    refreshStatus(); refreshVisitors(); loadGreetings(); loadProfiles();
+    setInterval(refreshStatus, 2000);
+    setInterval(refreshVisitors, 5000);
+  </script>
+</body>
+</html>

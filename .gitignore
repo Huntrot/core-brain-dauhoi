@@ -1,0 +1,36 @@
+# Python / Virtual Environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Biến môi trường nhạy cảm (KHÔNG đẩy lên GitHub)
+.env
+*.env.local
+
+# Dữ liệu runtime & model nặng (giữ lại .gitkeep)
+server-i5/data/logs/*
+!server-i5/data/logs/.gitkeep
+server-i5/data/captures/*
+!server-i5/data/captures/.gitkeep
+server-i5/data/audio_cache/*
+!server-i5/data/audio_cache/.gitkeep
+server-i5/data/voice_samples/*
+!server-i5/data/voice_samples/.gitkeep
+*.pt
+*.onnx
+
+# Frontend Node.js (giữ lại web-dashboard/dist để Laptop i5 pull về chạy ngay)
+web-dashboard/node_modules/
+
+# ESP32 / PlatformIO build artifacts
+firmware-esp32/.pio/
+
+# Báo cáo đo thực địa sinh ra trên từng máy
+field-audit-kit/audit_report_*.txt
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
