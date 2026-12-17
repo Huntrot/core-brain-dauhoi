@@ -11,12 +11,12 @@ Backend `server-i5/` tổ chức theo **Modular Monolith**, khởi chạy qua `m
 ```text
 01-remote-software/
 ├── README.md
+├── update.bat                     # Cập nhật 1-Click (git pull -> pip -> pm2 restart -> /health/ready)
 ├── server-i5/
 │   ├── main.py                    # Entrypoint duy nhất (CLI + vòng đời module)
 │   ├── config.yaml                # Cấu hình MQTT, Camera/ROI, Voice, Web
 │   ├── .env.example               # Mẫu biến môi trường (PUBLIC_URL, PIN, RTSP, Cloudflare)
 │   ├── requirement.txt            # Toàn bộ thư viện Python
-│   ├── Update_Backend.bat         # Cập nhật 1-Click (pull -> pip -> pm2 -> /health/ready)
 │   ├── Setup_Mosquitto.bat        # Tự cài Mosquitto Windows (winget) + chạy nền PM2 (port 1883)
 │   ├── mosquitto/mosquitto.conf
 │   ├── core/                      # Hạ tầng dùng chung (Core Brain)
@@ -102,7 +102,7 @@ python main.py --calibrate-roi                         # Vẽ vùng cửa ROI_MA
   ```powershell
   .\cloudflared.exe tunnel run --token <CLOUDFLARE_TUNNEL_TOKEN>
   ```
-- **Cập nhật nhanh:** Chạy [Update_Backend.bat](server-i5/Update_Backend.bat).
+- **Cập nhật nhanh:** Double-click [update.bat](update.bat).
 - **Khôi phục sau reboot:** Chạy `pm2 resurrect` và bật lại `cloudflared.exe`.
 
 ---
