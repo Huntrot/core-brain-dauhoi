@@ -50,8 +50,16 @@ $gatewayIp = $null
 foreach ($nc in $netConfigs) {
     $ip = ($nc.IPv4Address | Select-Object -First 1).IPAddress
     $gw = ($nc.IPv4DefaultGateway | Select-Object -First 1).NextHop
-    if (-not $gatewayIp -and $gw) { $gatewayIp = $gw }
-    Add-Line "  Card mang     : $($nc.InterfaceAlias) | IPv4: $ip | Gateway: $gw"
+    $alias = $nc.InterfaceAlias
+    $isVirtual = ($alias -match "Radmin|VPN|Tailscale|ZeroTier|vEthernet|VMware|VirtualBox|Loopback") -or ($ip -like "26.*")
+    if (-not $gatewayIp -and $gw -and -not $isVirtual) { $gatewayIp = $gw }
+    Add-Line "  Card mang     : $alias | IPv4: $ip | Gateway: $gw"
+}
+if (-not $gatewayIp) {
+    foreach ($nc in $netConfigs) {
+        $gw = ($nc.IPv4DefaultGateway | Select-Object -First 1).NextHop
+        if ($gw) { $gatewayIp = $gw; break }
+    }
 }
 
 $wlanInfo = netsh wlan show interfaces 2>$null
