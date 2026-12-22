@@ -1,23 +1,20 @@
 # ==============================================================================
-# AI Greeter Robot — Robot Tiếp Thị / Lễ Tân Tự Động (SmartHomeSystem · server-i5)
-# Cài đặt nhanh môi trường:
-#   python -m venv venv
-#   .\venv\Scripts\Activate.ps1
-#   pip install -r requirement.txt
+# AI Greeter Robot - SmartHomeSystem (server-i5)
+# NOTE: Keep comments ASCII-only to avoid pip UnicodeDecodeError on Windows cp1258.
 # ==============================================================================
 
-# --- Core: Cấu hình, Validation, .env & Giao tiếp MQTT ---
+# --- Core: Config, Validation, .env & MQTT ---
 paho-mqtt>=2.1.0,<3.0.0
 PyYAML>=6.0.2,<7.0.0
 pydantic>=2.9.0,<3.0.0
 python-dotenv>=1.0.1,<2.0.0
 
-# --- Module Vision AI: YOLOv8n / YOLO11n + OpenCV (có GUI cho ROI calibrator) ---
+# --- Module Vision AI: YOLOv8n / YOLO11n + OpenCV ---
 ultralytics>=8.3.0,<9.0.0
 opencv-python>=4.10.0,<5.0.0
 numpy>=1.26.0,<2.3.0
 
-# --- Module Voice AI: gTTS (Google Dịch), Edge-TTS & Phát âm thanh ngắt tức thì ---
+# --- Module Voice AI: gTTS, Edge-TTS & Audio Player ---
 gTTS>=2.5.3,<3.0.0
 edge-tts>=6.1.12,<7.0.0
 pygame>=2.6.0,<3.0.0
@@ -28,6 +25,6 @@ uvicorn[standard]>=0.32.0,<1.0.0
 jinja2>=3.1.4,<4.0.0
 python-multipart>=0.0.12,<1.0.0
 
-# --- Tùy chọn nâng cấp STT (bỏ comment khi triển khai hỏi đáp giọng nói) ---
+# --- Optional STT upgrades ---
 # faster-whisper>=1.0.3
 # sounddevice>=0.5.0

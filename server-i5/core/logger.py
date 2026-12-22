@@ -32,6 +32,15 @@ def setup_logging(
         root_logger.removeHandler(existing)
         existing.close()
 
+    # Đảm bảo stdout/stderr trên Windows (cp1258) luôn xuất UTF-8 không văng UnicodeEncodeError
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(numeric_level)
     console_handler.setFormatter(formatter)
